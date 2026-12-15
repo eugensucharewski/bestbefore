@@ -27,7 +27,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -53,6 +54,10 @@ android {
             excludes += "META-INF/DEPENDENCIES"
         }
     }
+}
+
+secrets {
+    propertiesFileName = "local.properties"
 }
 
 dependencies {

@@ -6,12 +6,12 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -50,10 +51,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.eugens.bestbefore.Constants
 import de.eugens.bestbefore.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+
+private val OverlayScrimColor = Color.Black.copy(alpha = 0.5f)
+private val OverlayCornerRadius = CornerRadius(16f, 16f)
 
 @Composable
 fun ScanningScreen(
@@ -65,10 +70,11 @@ fun ScanningScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val controller = remember { LifecycleCameraController(context) }
+    val controller = remember(context) { LifecycleCameraController(context) }
+    val captureExecutor = remember { Dispatchers.IO.asExecutor() }
     var isFlashOn by remember { mutableStateOf(false) }
 
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, controller) {
         controller.bindToLifecycle(lifecycleOwner)
         onDispose {
             controller.unbind()
@@ -77,14 +83,15 @@ fun ScanningScreen(
 
     val takePicture = {
         controller.takePicture(
-            ContextCompat.getMainExecutor(context),
+            captureExecutor,
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
-                    val buffer = image.planes[0].buffer
-                    val bytes = ByteArray(buffer.remaining())
-                    buffer.get(bytes)
-                    onPhotoCaptured(bytes, image.imageInfo.rotationDegrees)
-                    image.close()
+                    image.use { proxy ->
+                        val buffer = proxy.planes[0].buffer
+                        val bytes = ByteArray(buffer.remaining())
+                        buffer.get(bytes)
+                        onPhotoCaptured(bytes, proxy.imageInfo.rotationDegrees)
+                    }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
@@ -185,29 +192,35 @@ fun ScanningScreen(
 
 @Composable
 fun ScanningOverlay(step: ScanStep) {
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        val maskRect = if (step == ScanStep.PRODUCT_PHOTO) {
-            Rect(
-                left = size.width * Constants.Scanning.CROP_LEFT,
-                top = size.height * Constants.Scanning.PRODUCT_TOP,
-                right = size.width * Constants.Scanning.CROP_RIGHT,
-                bottom = size.height * Constants.Scanning.PRODUCT_BOTTOM
-            )
-        } else {
-            Rect(
-                left = size.width * Constants.Scanning.CROP_LEFT,
-                top = size.height * Constants.Scanning.DATE_TOP,
-                right = size.width * Constants.Scanning.CROP_RIGHT,
-                bottom = size.height * Constants.Scanning.DATE_BOTTOM
-            )
-        }
+    Spacer(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawWithCache {
+                val maskRect = if (step == ScanStep.PRODUCT_PHOTO) {
+                    Rect(
+                        left = size.width * Constants.Scanning.CROP_LEFT,
+                        top = size.height * Constants.Scanning.PRODUCT_TOP,
+                        right = size.width * Constants.Scanning.CROP_RIGHT,
+                        bottom = size.height * Constants.Scanning.PRODUCT_BOTTOM
+                    )
+                } else {
+                    Rect(
+                        left = size.width * Constants.Scanning.CROP_LEFT,
+                        top = size.height * Constants.Scanning.DATE_TOP,
+                        right = size.width * Constants.Scanning.CROP_RIGHT,
+                        bottom = size.height * Constants.Scanning.DATE_BOTTOM
+                    )
+                }
 
-        val maskPath = Path().apply {
-            addRoundRect(RoundRect(maskRect, CornerRadius(16f, 16f)))
-        }
+                val maskPath = Path().apply {
+                    addRoundRect(RoundRect(maskRect, OverlayCornerRadius))
+                }
 
-        clipPath(maskPath, clipOp = ClipOp.Difference) {
-            drawRect(color = Color.Black.copy(alpha = 0.5f))
-        }
-    }
+                onDrawBehind {
+                    clipPath(maskPath, clipOp = ClipOp.Difference) {
+                        drawRect(color = OverlayScrimColor)
+                    }
+                }
+            }
+    )
 }
