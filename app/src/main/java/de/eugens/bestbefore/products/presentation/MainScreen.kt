@@ -84,6 +84,7 @@ fun MainScreen(
     currentFilter: ProductFilter,
     selectedProductIds: Set<String>,
     isLoading: Boolean,
+    showDebugInfo: Boolean = false,
     onFilterChange: (ProductFilter) -> Unit,
     onProductClick: (Product) -> Unit,
     onAddClick: () -> Unit,
@@ -180,6 +181,7 @@ fun MainScreen(
                             uiModel = uiModel,
                             isSelected = selectedProductIds.contains(uiModel.product.id),
                             isSelectionMode = isSelectionMode,
+                            showDebugInfo = showDebugInfo,
                             onProductClick = onProductClick,
                             onToggleSelection = onToggleSelection
                         )
@@ -303,6 +305,7 @@ private fun ProductItem(
     uiModel: ProductUiModel,
     isSelected: Boolean,
     isSelectionMode: Boolean,
+    showDebugInfo: Boolean,
     onProductClick: (Product) -> Unit,
     onToggleSelection: (String) -> Unit
 ) {
@@ -393,6 +396,13 @@ private fun ProductItem(
                     Text(
                         text = stringResource(R.string.production_date, uiModel.formattedProductionDate),
                         style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                if (showDebugInfo && !product.analyzer.isNullOrBlank()) {
+                    Text(
+                        text = stringResource(R.string.analyzed_by, product.analyzer),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

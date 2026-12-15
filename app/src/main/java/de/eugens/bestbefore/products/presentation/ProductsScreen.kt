@@ -136,6 +136,7 @@ fun ProductsScreen(
                                 currentFilter = state.currentFilter,
                                 selectedProductIds = state.selectedProductIds,
                                 isLoading = state.isLoading,
+                                showDebugInfo = state.showDebugInfo,
                                 onFilterChange = { productViewModel.onAction(ProductIntent.SetFilter(it)) },
                                 onProductClick = { productViewModel.onAction(ProductIntent.SelectProductForEdit(it)) },
                                 onAddClick = { productViewModel.onAction(ProductIntent.StartScanning) },

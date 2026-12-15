@@ -1,15 +1,15 @@
 package de.eugens.bestbefore.settings
 
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import de.eugens.bestbefore.Constants
+import de.eugens.bestbefore.settings.domain.LocaleManager
 import de.eugens.bestbefore.settings.domain.repository.SettingsRepository
 import de.eugens.bestbefore.worker.ExpirationWorkScheduler
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -17,34 +17,62 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    private val workScheduler: ExpirationWorkScheduler
+    private val workScheduler: ExpirationWorkScheduler,
+    private val localeManager: LocaleManager
 ) : ViewModel() {
 
-    val checkTime: StateFlow<Pair<Int, Int>> = settingsRepository.getCheckTimeFlow()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 9 to 0)
+    private val initialLanguageCode = localeManager.getCurrentLanguageCode()
+    private val _currentLanguageCode = MutableStateFlow(initialLanguageCode)
 
-    val threshold: StateFlow<Int> = settingsRepository.getExpirationThresholdFlow()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, Constants.UPCOMING_EXPIRATION_DAYS_THRESHOLD)
+    val state: StateFlow<SettingsUiState> = combine(
+        settingsRepository.getCheckTimeFlow(),
+        settingsRepository.getExpirationThresholdFlow(),
+        settingsRepository.getShowDebugInfoFlow(),
+        _currentLanguageCode
+    ) { (hour, minute), threshold, showDebugInfo, languageCode ->
+        SettingsUiState(
+            checkHour = hour,
+            checkMinute = minute,
+            expirationThreshold = threshold,
+            showDebugInfo = showDebugInfo,
+            currentLanguageCode = languageCode
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = SettingsUiState(currentLanguageCode = initialLanguageCode)
+    )
 
-    fun setCheckTime(hour: Int, minute: Int) {
+    fun onAction(intent: SettingsIntent) {
+        when (intent) {
+            is SettingsIntent.SetCheckTime -> setCheckTime(intent.hour, intent.minute)
+            is SettingsIntent.SetThreshold -> setThreshold(intent.threshold)
+            is SettingsIntent.SetShowDebugInfo -> setShowDebugInfo(intent.enabled)
+            is SettingsIntent.SetLanguage -> setLanguage(intent.languageCode)
+        }
+    }
+
+    private fun setCheckTime(hour: Int, minute: Int) {
         viewModelScope.launch {
             workScheduler.scheduleDailyCheck(hour, minute)
         }
     }
 
-    fun setThreshold(newThreshold: Int) {
+    private fun setThreshold(newThreshold: Int) {
         if (newThreshold < 1) return
         viewModelScope.launch {
             settingsRepository.saveExpirationThreshold(newThreshold)
         }
     }
 
-    fun setLanguage(languageCode: String) {
-        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(languageCode)
-        AppCompatDelegate.setApplicationLocales(appLocale)
+    private fun setShowDebugInfo(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.saveShowDebugInfo(enabled)
+        }
     }
-    
-    fun getCurrentLanguageCode(): String {
-        return AppCompatDelegate.getApplicationLocales().toLanguageTags()
+
+    private fun setLanguage(languageCode: String) {
+        localeManager.setLanguage(languageCode)
+        _currentLanguageCode.value = languageCode
     }
 }

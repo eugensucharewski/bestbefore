@@ -21,19 +21,22 @@ class FallbackProductAnalyzer @Inject constructor(
 
     override suspend fun analyzeImages(items: List<ScannedItem>): List<ExpirationInfo> {
         return try {
-            nanoAnalyzer.analyzeImages(items)
+            nanoAnalyzer.analyzeImages(items).withDefaultAnalyzer(GeminiNanoProductAnalyzer.ANALYZER_NAME)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Gemini Nano analyzer is unavailable or failed: ${e.message}. Falling back to remote Gemini analyzer.", e)
             try {
-                geminiAnalyzer.analyzeImages(items)
+                geminiAnalyzer.analyzeImages(items).withDefaultAnalyzer(GeminiProductAnalyzer.ANALYZER_NAME)
             } catch (e2: CancellationException) {
                 throw e2
             } catch (e2: Exception) {
                 Log.w(TAG, "Gemini analyzer is unavailable or failed: ${e2.message}. Falling back to local analyzer.", e2)
-                localAnalyzer.analyzeImages(items)
+                localAnalyzer.analyzeImages(items).withDefaultAnalyzer(LocalProductAnalyzer.ANALYZER_NAME)
             }
         }
     }
+
+    private fun List<ExpirationInfo>.withDefaultAnalyzer(analyzerName: String): List<ExpirationInfo> =
+        map { info -> if (info.analyzer.isNullOrBlank()) info.copy(analyzer = analyzerName) else info }
 }

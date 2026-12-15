@@ -16,6 +16,7 @@
     <string name="delete">Löschen</string>
     <string name="expires_on">Läuft ab am: %s</string>
     <string name="production_date">Produktionsdatum: %s</string>
+    <string name="analyzed_by">Analyzer: %s</string>
     <string name="step_product_photo">Schritt 1: Produktfoto</string>
     <string name="step_date_photo">Schritt 2: Haltbarkeitsdatumsfoto</string>
     <string name="flash">Blitz</string>
@@ -59,6 +60,8 @@
     <string name="delete_selected">Ausgewählte löschen</string>
     <string name="delete_selected_confirm_title">Ausgewählte Produkte löschen?</string>
     <string name="delete_selected_confirm_text">Sind Sie sicher, dass Sie %d ausgewählte Produkte löschen möchten?</string>
+    <string name="show_debug_info">Debug-Informationen anzeigen</string>
+    <string name="show_debug_info_summary">Analyzer-Informationen in der Produktliste anzeigen</string>
     <string name="about_app">Über &amp; Rechtliches</string>
     <string name="legal_disclaimer_text">Diese Anwendung dient nur zu Bildungs- und persönlichen Zwecken. Sie ersetzt nicht die manuelle Prüfung des Lebensmittelzustands. Der Entwickler haftet nicht für Folgen der Nutzung dieser App oder Ungenauigkeiten in den Benachrichtigungen. Es werden keine Nutzerdaten vom Entwickler gespeichert; alle Daten befinden sich in Ihrer persönlichen Firebase-Instanz.</string>
 </resources>

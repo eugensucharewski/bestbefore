@@ -16,6 +16,7 @@ class LocalProductAnalyzer @Inject constructor(
 
     companion object {
         private const val TAG = "LocalProductAnalyzer"
+        const val ANALYZER_NAME = "Local OCR"
     }
 
     private val dateFormatter = DateTimeFormatter.ofPattern(Constants.DATE_FORMAT)
@@ -33,7 +34,8 @@ class LocalProductAnalyzer @Inject constructor(
                     expiration_date = parsedResult.date.format(dateFormatter),
                     production_date = null,
                     confidence = parsedResult.confidence.name.lowercase(),
-                    raw_text_detected = result.expirationDate
+                    raw_text_detected = result.expirationDate,
+                    analyzer = ANALYZER_NAME
                 )
             } else {
                 Log.d(TAG, "No date found in text: ${result.expirationDate}")
@@ -43,7 +45,8 @@ class LocalProductAnalyzer @Inject constructor(
                     expiration_date = "",
                     production_date = "",
                     confidence = "low",
-                    raw_text_detected = result.expirationDate
+                    raw_text_detected = result.expirationDate,
+                    analyzer = ANALYZER_NAME
                 )
             }
         }

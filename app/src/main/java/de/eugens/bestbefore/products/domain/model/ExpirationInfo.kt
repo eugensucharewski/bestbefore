@@ -13,5 +13,6 @@ data class ExpirationInfo(
     val expiration_date: String? = null,
     val production_date: String? = null,
     val confidence: String? = null,
-    val raw_text_detected: String? = null
+    val raw_text_detected: String? = null,
+    val analyzer: String? = null
 ): Parcelable

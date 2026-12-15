@@ -27,6 +27,7 @@ class GeminiProductAnalyzer @Inject constructor(
     companion object {
         private const val TAG = "GeminiProductAnalyzer"
         private const val PRIMARY_MODEL_NAME = "gemini-3.8-flash"
+        const val ANALYZER_NAME = "Gemini Cloud"
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -98,12 +99,7 @@ class GeminiProductAnalyzer @Inject constructor(
                 val cleanJson = extractJson(outputContent)
                 try {
                     val decoded = json.decodeFromString<List<ExpirationInfo>>(cleanJson)
-                    decoded.sortedBy { it.item_index ?: Int.MAX_VALUE }.map { info ->
-                        info.copy(
-                            expiration_date = parseExpirationDateUseCase.formatToStandardDate(info.expiration_date) ?: info.expiration_date,
-                            production_date = parseExpirationDateUseCase.formatToStandardDate(info.production_date) ?: info.production_date
-                        )
-                    }
+                    normalizeResults(decoded)
                 } catch (se: Exception) {
                     Log.e(TAG, "Failed to parse AI response. Raw text: $outputContent", se)
                     throw Exception("AI error: invalid response format. Please try again.")
@@ -145,4 +141,13 @@ class GeminiProductAnalyzer @Inject constructor(
     }
 
     internal fun extractJson(text: String): String = LlmPrompts.extractJson(text)
+
+    internal fun normalizeResults(decoded: List<ExpirationInfo>): List<ExpirationInfo> =
+        decoded.sortedBy { it.item_index ?: Int.MAX_VALUE }.map { info ->
+            info.copy(
+                expiration_date = parseExpirationDateUseCase.formatToStandardDate(info.expiration_date) ?: info.expiration_date,
+                production_date = parseExpirationDateUseCase.formatToStandardDate(info.production_date) ?: info.production_date,
+                analyzer = ANALYZER_NAME
+            )
+        }
 }
