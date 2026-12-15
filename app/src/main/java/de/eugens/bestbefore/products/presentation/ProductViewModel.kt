@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -116,7 +118,7 @@ class ProductViewModel @Inject constructor(
     private val threshold = settingsRepository.getExpirationThresholdFlow()
         .stateIn(
             viewModelScope,
-            SharingStarted.Eagerly,
+            SharingStarted.WhileSubscribed(5000),
             Constants.UPCOMING_EXPIRATION_DAYS_THRESHOLD
         )
 
@@ -135,12 +137,22 @@ class ProductViewModel @Inject constructor(
         _internalState,
         _backStack,
         threshold,
-        authRepository.observeAuthState().onStart {
-            emit(
-                authRepository.currentUserEmail?.let { AuthState.Authenticated(it) }
-                    ?: AuthState.Unauthenticated
-            )
-        }
+        authRepository.observeAuthState()
+            .onStart {
+                emit(
+                    authRepository.currentUserEmail?.let { AuthState.Authenticated(it) }
+                        ?: AuthState.Unauthenticated
+                )
+            }
+            .distinctUntilChanged()
+            .onEach { authState ->
+                if (authState is AuthState.Authenticated &&
+                    _internalState.value.products.isEmpty() &&
+                    !_internalState.value.isLoading
+                ) {
+                    loadProducts()
+                }
+            }
     ) { internal, backStack, thresholdValue, authState ->
         val filtered = filterProductsUseCase(internal.products, internal.currentFilter, thresholdValue)
         val uiModels = sortProductsUseCase(filtered).map { product ->
