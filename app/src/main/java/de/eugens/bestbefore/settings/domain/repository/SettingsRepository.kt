@@ -8,4 +8,6 @@ interface SettingsRepository {
     suspend fun saveCheckTime(hour: Int, minute: Int)
     fun getExpirationThresholdFlow(): Flow<Int>
     suspend fun saveExpirationThreshold(threshold: Int)
+    fun getShowDebugInfoFlow(): Flow<Boolean>
+    suspend fun saveShowDebugInfo(showDebugInfo: Boolean)
 }

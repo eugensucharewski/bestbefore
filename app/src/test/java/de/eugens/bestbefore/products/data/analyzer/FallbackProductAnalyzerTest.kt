@@ -54,7 +54,7 @@ class FallbackProductAnalyzerTest {
 
         val result = fallbackAnalyzer.analyzeImages(testItems)
 
-        assertEquals(listOf(expectedInfo), result)
+        assertEquals(listOf(expectedInfo.copy(analyzer = GeminiNanoProductAnalyzer.ANALYZER_NAME)), result)
         coVerify(exactly = 1) { nanoAnalyzer.analyzeImages(testItems) }
         coVerify(exactly = 0) { geminiAnalyzer.analyzeImages(any()) }
         coVerify(exactly = 0) { localAnalyzer.analyzeImages(any()) }
@@ -67,7 +67,7 @@ class FallbackProductAnalyzerTest {
 
         val result = fallbackAnalyzer.analyzeImages(testItems)
 
-        assertEquals(listOf(expectedInfo), result)
+        assertEquals(listOf(expectedInfo.copy(analyzer = GeminiProductAnalyzer.ANALYZER_NAME)), result)
         coVerify(exactly = 1) { nanoAnalyzer.analyzeImages(testItems) }
         coVerify(exactly = 1) { geminiAnalyzer.analyzeImages(testItems) }
         coVerify(exactly = 0) { localAnalyzer.analyzeImages(any()) }
@@ -81,7 +81,7 @@ class FallbackProductAnalyzerTest {
 
         val result = fallbackAnalyzer.analyzeImages(testItems)
 
-        assertEquals(listOf(expectedInfo), result)
+        assertEquals(listOf(expectedInfo.copy(analyzer = LocalProductAnalyzer.ANALYZER_NAME)), result)
         coVerify(exactly = 1) { nanoAnalyzer.analyzeImages(testItems) }
         coVerify(exactly = 1) { geminiAnalyzer.analyzeImages(testItems) }
         coVerify(exactly = 1) { localAnalyzer.analyzeImages(testItems) }

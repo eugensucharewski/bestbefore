@@ -101,6 +101,7 @@ fun MainScreen(
     currentFilter: ProductFilter,
     selectedProductIds: Set<String>,
     isLoading: Boolean,
+    showDebugInfo: Boolean = false,
     onFilterChange: (ProductFilter) -> Unit,
     onProductClick: (Product) -> Unit,
     onAddClick: () -> Unit,
@@ -208,6 +209,7 @@ fun MainScreen(
                             uiModel = uiModel,
                             isSelected = uiModel.product.id in selectedProductIds,
                             isSelectionMode = isSelectionMode,
+                            showDebugInfo = showDebugInfo,
                             haptic = haptic,
                             onProductClick = onProductClick,
                             onToggleSelection = onToggleSelection
@@ -342,6 +344,7 @@ private fun ProductItem(
     uiModel: ProductUiModel,
     isSelected: Boolean,
     isSelectionMode: Boolean,
+    showDebugInfo: Boolean,
     haptic: HapticFeedback,
     onProductClick: (Product) -> Unit,
     onToggleSelection: (String) -> Unit
@@ -423,6 +426,13 @@ private fun ProductItem(
                     Text(
                         text = stringResource(R.string.production_date, uiModel.formattedProductionDate),
                         style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                if (showDebugInfo && !product.analyzer.isNullOrBlank()) {
+                    Text(
+                        text = stringResource(R.string.analyzed_by, product.analyzer),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

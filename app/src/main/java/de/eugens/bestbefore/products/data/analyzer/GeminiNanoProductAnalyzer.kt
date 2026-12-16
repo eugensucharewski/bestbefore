@@ -27,6 +27,7 @@ class GeminiNanoProductAnalyzer @Inject constructor(
 
     companion object {
         private const val TAG = "GeminiNanoProductAnalyzer"
+        const val ANALYZER_NAME = "Gemini Nano"
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -85,12 +86,7 @@ class GeminiNanoProductAnalyzer @Inject constructor(
                         }
                         
                         if (decoded != null) {
-                            val normalized = decoded.copy(
-                                item_index = index + 1,
-                                expiration_date = parseExpirationDateUseCase.formatToStandardDate(decoded.expiration_date) ?: decoded.expiration_date,
-                                production_date = parseExpirationDateUseCase.formatToStandardDate(decoded.production_date) ?: decoded.production_date
-                            )
-                            results.add(normalized)
+                            results.add(normalizeResult(decoded, index + 1))
                         } else {
                             throw Exception("Failed to decode response for item ${index + 1}")
                         }
@@ -113,6 +109,14 @@ class GeminiNanoProductAnalyzer @Inject constructor(
         }
 
     internal fun extractJson(text: String): String = LlmPrompts.extractJson(text)
+
+    internal fun normalizeResult(decoded: ExpirationInfo, itemIndex: Int): ExpirationInfo =
+        decoded.copy(
+            item_index = itemIndex,
+            expiration_date = parseExpirationDateUseCase.formatToStandardDate(decoded.expiration_date) ?: decoded.expiration_date,
+            production_date = parseExpirationDateUseCase.formatToStandardDate(decoded.production_date) ?: decoded.production_date,
+            analyzer = ANALYZER_NAME
+        )
 
     suspend fun ensureModelReady(generativeModel: GenerativeModel): Boolean {
         return when (val status = generativeModel.checkStatus()) {

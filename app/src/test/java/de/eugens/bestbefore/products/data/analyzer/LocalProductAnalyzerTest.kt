@@ -61,6 +61,7 @@ class LocalProductAnalyzerTest {
         assertTrue(item.date_found)
         assertEquals("15.10.2026", item.expiration_date)
         assertEquals("high", item.confidence)
+        assertEquals(LocalProductAnalyzer.ANALYZER_NAME, item.analyzer)
 
         coVerify(exactly = 1) { textRecognizer.analyzeImages(testScannedItems) }
         coVerify(exactly = 1) { parser.parse("15.10.2026") }
@@ -83,6 +84,7 @@ class LocalProductAnalyzerTest {
         assertFalse(item.date_found)
         assertEquals("", item.expiration_date)
         assertEquals("low", item.confidence)
+        assertEquals(LocalProductAnalyzer.ANALYZER_NAME, item.analyzer)
 
         coVerify(exactly = 1) { textRecognizer.analyzeImages(testScannedItems) }
     }

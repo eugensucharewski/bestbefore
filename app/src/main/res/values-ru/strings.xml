@@ -16,6 +16,7 @@
     <string name="delete">Удалить</string>
     <string name="expires_on">Годен до: %s</string>
     <string name="production_date">Дата производства: %s</string>
+    <string name="analyzed_by">Анализатор: %s</string>
     <string name="step_product_photo">Шаг 1: Фото продукта</string>
     <string name="step_date_photo">Шаг 2: Фото срока годности</string>
     <string name="flash">Вспышка</string>
@@ -59,6 +60,8 @@
     <string name="delete_selected">Удалить выбранные</string>
     <string name="delete_selected_confirm_title">Удалить выбранные продукты?</string>
     <string name="delete_selected_confirm_text">Вы уверены, что хотите удалить %d выбранных продуктов?</string>
+    <string name="show_debug_info">Показывать отладочную информацию</string>
+    <string name="show_debug_info_summary">Отображать информацию об анализаторе в списке продуктов</string>
     <string name="about_app">О приложении и правовая информация</string>
     <string name="legal_disclaimer_text">Данное приложение предназначено только для образовательных и личных целей. Оно не заменяет проверку состояния продуктов вручную. Разработчик не несет ответственности за последствия использования приложения или неточности в уведомлениях. Данные пользователей не сохраняются разработчиком; все данные находятся в вашем личном инстансе Firebase.</string>
 </resources>
