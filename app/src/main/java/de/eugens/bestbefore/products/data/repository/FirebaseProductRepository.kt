@@ -36,6 +36,7 @@ class FirebaseProductRepository @Inject constructor(
         private const val PRODUCTION_DATE = "productionDate"
         private const val CONFIDENCE = "confidence"
         private const val RAW_TEXT = "rawText"
+        private const val ANALYZER = "analyzer"
         private const val PRODUCT_IMAGE = "productImage"
         private const val HAS_IMAGE = "hasImage"
         private const val SUB_COLLECTION_MEDIA = "media"
@@ -110,6 +111,7 @@ class FirebaseProductRepository @Inject constructor(
             val productionDate = rawProduct?.productionDate ?: doc.getString(PRODUCTION_DATE)
             val confidence = rawProduct?.confidence ?: doc.getString(CONFIDENCE)
             val rawText = rawProduct?.rawText ?: doc.getString(RAW_TEXT)
+            val analyzer = rawProduct?.analyzer ?: doc.getString(ANALYZER)
             val userId = rawProduct?.userId ?: doc.getString(Constants.FIELD_USER_ID)
 
             val extractedImage = extractImageFromDocument(doc)
@@ -125,6 +127,7 @@ class FirebaseProductRepository @Inject constructor(
                 productionDate = productionDate,
                 confidence = confidence,
                 rawText = rawText,
+                analyzer = analyzer,
                 productImage = null,
                 hasImage = hasImage,
                 userId = userId
@@ -266,6 +269,7 @@ class FirebaseProductRepository @Inject constructor(
                 PRODUCTION_DATE to product.productionDate,
                 CONFIDENCE to product.confidence,
                 RAW_TEXT to product.rawText,
+                ANALYZER to product.analyzer,
                 HAS_IMAGE to hasImage,
                 Constants.FIELD_USER_ID to currentUser?.uid
             )
@@ -293,6 +297,7 @@ class FirebaseProductRepository @Inject constructor(
                 PRODUCTION_DATE to product.productionDate,
                 CONFIDENCE to product.confidence,
                 RAW_TEXT to product.rawText,
+                ANALYZER to product.analyzer,
                 HAS_IMAGE to hasImage,
                 Constants.FIELD_USER_ID to currentUser?.uid
             )
@@ -329,6 +334,7 @@ class FirebaseProductRepository @Inject constructor(
                     PRODUCTION_DATE to info.production_date,
                     CONFIDENCE to info.confidence,
                     RAW_TEXT to info.raw_text_detected,
+                    ANALYZER to info.analyzer,
                     HAS_IMAGE to hasImage,
                     Constants.FIELD_USER_ID to currentUser.uid
                 )

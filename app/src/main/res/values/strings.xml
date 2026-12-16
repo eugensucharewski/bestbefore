@@ -16,6 +16,7 @@
     <string name="delete">Delete</string>
     <string name="expires_on">Expires on: %s</string>
     <string name="production_date">Production date: %s</string>
+    <string name="analyzed_by">Analyzer: %s</string>
     <string name="step_product_photo">Step 1: Product Photo</string>
     <string name="step_date_photo">Step 2: Expiration Date Photo</string>
     <string name="flash">Flash</string>
@@ -59,6 +60,8 @@
     <string name="delete_selected">Delete Selected</string>
     <string name="delete_selected_confirm_title">Delete selected products?</string>
     <string name="delete_selected_confirm_text">Are you sure you want to delete %d selected products?</string>
+    <string name="show_debug_info">Show debug info</string>
+    <string name="show_debug_info_summary">Display analyzer details on the product list</string>
     <string name="about_app">About &amp; Legal</string>
     <string name="legal_disclaimer_text">This application is for educational/personal use only. It is not a substitute for checking food condition manually. The developer is not liable for any consequences of using this app or inaccuracies in notifications. No user data is stored by the developer; all data resides in your personal Firebase instance.</string>
 </resources>

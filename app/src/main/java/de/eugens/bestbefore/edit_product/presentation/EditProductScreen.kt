@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,7 +38,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import de.eugens.bestbefore.R
 import de.eugens.bestbefore.products.domain.model.Product
-import java.io.File
 
 @Composable
 fun EditProductScreen(
@@ -46,12 +46,13 @@ fun EditProductScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    val currentOnBack by rememberUpdatedState(onBack)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 is EditProductEvent.ProductSaved,
-                is EditProductEvent.ProductDeleted -> onBack()
+                is EditProductEvent.ProductDeleted -> currentOnBack()
             }
         }
     }
@@ -133,7 +134,7 @@ fun EditProductContent(
         ) {
             if (!imagePath.isNullOrEmpty()) {
                 AsyncImage(
-                    model = File(imagePath),
+                    model = imagePath,
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()

@@ -14,7 +14,9 @@ import de.eugens.bestbefore.products.domain.analyzer.AIProductAnalyzer
 import de.eugens.bestbefore.products.domain.analyzer.ImageTextRecognizer
 import de.eugens.bestbefore.products.domain.repository.ImageRepository
 import de.eugens.bestbefore.products.domain.repository.ProductRepository
+import de.eugens.bestbefore.settings.data.AppCompatLocaleManager
 import de.eugens.bestbefore.settings.data.DataStoreSettingsRepository
+import de.eugens.bestbefore.settings.domain.LocaleManager
 import de.eugens.bestbefore.settings.domain.repository.SettingsRepository
 import javax.inject.Singleton
 
@@ -39,6 +41,12 @@ abstract class RepositoryModule {
     abstract fun bindSettingsRepository(
         settingsRepositoryImpl: DataStoreSettingsRepository
     ): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocaleManager(
+        appCompatLocaleManager: AppCompatLocaleManager
+    ): LocaleManager
 
     @Binds
     @Singleton

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -56,6 +57,7 @@ class ProductViewModelTest {
 
     private val authStateFlow = MutableStateFlow<AuthState>(AuthState.Unauthenticated)
     private val thresholdFlow = MutableStateFlow(2)
+    private val showDebugInfoFlow = MutableStateFlow(false)
     private val today = LocalDate.now()
     private val formatter = DateTimeFormatter.ofPattern(Constants.DATE_FORMAT)
 
@@ -65,6 +67,7 @@ class ProductViewModelTest {
         coEvery { getProductsUseCase.getImage(any()) } returns null
         coEvery { getProductImageFileUseCase(any()) } returns null
         every { settingsRepository.getExpirationThresholdFlow() } returns thresholdFlow
+        every { settingsRepository.getShowDebugInfoFlow() } returns showDebugInfoFlow
         every { authRepository.observeAuthState() } returns authStateFlow
         every { authRepository.currentUserEmail } returns null
         
@@ -457,6 +460,28 @@ class ProductViewModelTest {
             val editState = state.backStack.last() as UiState.EditProduct
             assertEquals(product, editState.product)
             assertEquals("/path/to/cached/image.jpg", editState.imagePath)
+        }
+    }
+
+    @Test
+    fun `showDebugInfo defaults to false and updates reactively from settings`() = runTest {
+        viewModel.state.test {
+            val initialState = awaitItem()
+            assertFalse(initialState.showDebugInfo)
+
+            showDebugInfoFlow.value = true
+            var updatedState = awaitItem()
+            while (!updatedState.showDebugInfo) {
+                updatedState = awaitItem()
+            }
+            assertTrue(updatedState.showDebugInfo)
+
+            showDebugInfoFlow.value = false
+            var hiddenState = awaitItem()
+            while (hiddenState.showDebugInfo) {
+                hiddenState = awaitItem()
+            }
+            assertFalse(hiddenState.showDebugInfo)
         }
     }
 }

@@ -11,6 +11,7 @@ data class Product(
     val productionDate: String? = null,
     val confidence: String? = null,
     val rawText: String? = null,
+    val analyzer: String? = null,
     val productImage: String? = null, // Base64 encoded resized image
     val hasImage: Boolean = false,
     val userId: String? = null

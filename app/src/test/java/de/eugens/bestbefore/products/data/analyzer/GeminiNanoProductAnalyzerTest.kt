@@ -58,7 +58,6 @@ class GeminiNanoProductAnalyzerTest {
 
     @Test
     fun `parsing and normalizing structured output converts 2-digit year dates to dd-MM-yyyy`() {
-        val parseExpirationDateUseCase = ParseExpirationDateUseCase()
         val jsonStr = """
             [
               {
@@ -70,14 +69,12 @@ class GeminiNanoProductAnalyzerTest {
               }
             ]
         """.trimIndent()
-        val parsed = json.decodeFromString<List<ExpirationInfo>>(jsonStr).map { info ->
-            info.copy(
-                expiration_date = parseExpirationDateUseCase.formatToStandardDate(info.expiration_date) ?: info.expiration_date,
-                production_date = parseExpirationDateUseCase.formatToStandardDate(info.production_date) ?: info.production_date
-            )
+        val parsed = json.decodeFromString<List<ExpirationInfo>>(jsonStr).mapIndexed { index, info ->
+            analyzer.normalizeResult(info, index + 1)
         }
         assertEquals(1, parsed.size)
         assertEquals("20.12.2026", parsed[0].expiration_date)
         assertEquals("01.12.2026", parsed[0].production_date)
+        assertEquals(GeminiNanoProductAnalyzer.ANALYZER_NAME, parsed[0].analyzer)
     }
 }

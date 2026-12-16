@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -79,7 +81,8 @@ data class ProductScreenState(
     val backStack: List<UiState> = listOf(UiState.MainList),
     val productToDelete: Product? = null,
     val selectedProductIds: Set<String> = emptySet(),
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val showDebugInfo: Boolean = false
 )
 
 @HiltViewModel
@@ -116,8 +119,15 @@ class ProductViewModel @Inject constructor(
     private val threshold = settingsRepository.getExpirationThresholdFlow()
         .stateIn(
             viewModelScope,
-            SharingStarted.Eagerly,
+            SharingStarted.WhileSubscribed(5000),
             Constants.UPCOMING_EXPIRATION_DAYS_THRESHOLD
+        )
+
+    private val showDebugInfo = settingsRepository.getShowDebugInfoFlow()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            false
         )
 
     private data class InternalState(
@@ -135,13 +145,24 @@ class ProductViewModel @Inject constructor(
         _internalState,
         _backStack,
         threshold,
-        authRepository.observeAuthState().onStart {
-            emit(
-                authRepository.currentUserEmail?.let { AuthState.Authenticated(it) }
-                    ?: AuthState.Unauthenticated
-            )
-        }
-    ) { internal, backStack, thresholdValue, authState ->
+        showDebugInfo,
+        authRepository.observeAuthState()
+            .onStart {
+                emit(
+                    authRepository.currentUserEmail?.let { AuthState.Authenticated(it) }
+                        ?: AuthState.Unauthenticated
+                )
+            }
+            .distinctUntilChanged()
+            .onEach { authState ->
+                if (authState is AuthState.Authenticated &&
+                    _internalState.value.products.isEmpty() &&
+                    !_internalState.value.isLoading
+                ) {
+                    loadProducts()
+                }
+            }
+    ) { internal, backStack, thresholdValue, showDebugInfoValue, authState ->
         val filtered = filterProductsUseCase(internal.products, internal.currentFilter, thresholdValue)
         val uiModels = sortProductsUseCase(filtered).map { product ->
             ProductUiModel(
@@ -160,7 +181,8 @@ class ProductViewModel @Inject constructor(
             backStack = backStack,
             productToDelete = internal.productToDelete,
             selectedProductIds = internal.selectedProductIds,
-            isLoading = internal.isLoading
+            isLoading = internal.isLoading,
+            showDebugInfo = showDebugInfoValue
         )
     }
         .flowOn(Dispatchers.Default)
